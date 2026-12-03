@@ -1508,6 +1508,7 @@
   color: #75796f;
   white-space: nowrap;
   font-size: 12px;
+  margin-left: 3px;
 }
 
 .admin-page .admin-rate-control:focus-within {

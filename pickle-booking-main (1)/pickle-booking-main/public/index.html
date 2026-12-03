@@ -108,7 +108,7 @@
               <h4 id="availability-dialog-title"></h4>
               <button class="availability-dialog-close" id="availability-dialog-close" type="button" aria-label="Close availability details">×</button>
             </div>
-            <div class="availability-detail-slots" id="availability-detail-slots" role="table" aria-label="Hourly court status" aria-busy="true"></div>
+            <div class="availability-detail-slots" id="availability-detail-slots" role="list" aria-label="Hourly court status by time" aria-busy="true"></div>
           </dialog>
           <div class="schedule-bottom"><span>Confirmed bookings appear here. A booking request is not confirmed until our team replies.</span><a class="button button-dark button-small" href="#book">Request a time <span aria-hidden="true">↗</span></a></div>
         </div>
@@ -141,22 +141,20 @@
           <label>Your name<input name="name" autocomplete="name" placeholder="e.g. Buldak Bolong" required></label>
           <label>Email address<input name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required></label>
         </div>
-        <div class="form-row">
-          <fieldset class="booking-court-picker" id="booking-court-picker" disabled>
-            <legend>Choose court(s) <span class="booking-court-selected-count" id="booking-court-selected-count">0 selected</span></legend>
-            <div class="booking-court-options" id="booking-court-options" aria-busy="true"></div>
-            <small id="booking-court-help" aria-live="polite" aria-atomic="true">Choose one or more courts. All selections share the same date and time.</small>
-          </fieldset>
-          <label>Players<select name="players" required><option value="">How many?</option><option>2 players</option><option>3 players</option><option>4 players</option></select></label>
-        </div>
-        <div class="form-row">
-          <label>Play for<select name="duration" id="booking-duration" required><option value="">Choose duration</option><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option></select></label>
-          <div class="booking-estimate" aria-live="polite" aria-busy="true"><span>ESTIMATED COURT TOTAL</span><strong id="booking-estimate"><span class="skeleton-shape skeleton-estimate-value" aria-hidden="true"></span><span class="skeleton-visually-hidden">Loading court rates</span></strong><small id="booking-price-breakdown"></small><small>Estimate only · final price confirmed by our team</small></div>
-        </div>
+        <fieldset class="booking-court-picker" id="booking-court-picker" disabled>
+          <legend>Choose court(s) <span class="booking-court-selected-count" id="booking-court-selected-count">0 selected</span></legend>
+          <div class="booking-court-options" id="booking-court-options" aria-busy="true"></div>
+          <small id="booking-court-help" aria-live="polite" aria-atomic="true">Choose one or more courts. All selections share the same date and time.</small>
+        </fieldset>
         <div class="form-row">
           <label>Date<input name="date" id="booking-date" type="date" required></label>
+          <label>Play for<select name="duration" id="booking-duration" required><option value="">Choose duration</option><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option></select></label>
+        </div>
+        <div class="form-row">
+          <label>Players<select name="players" required><option value="">How many?</option><option>2 players</option><option>3 players</option><option>4 players</option></select></label>
           <label>Preferred time<select name="time" id="booking-time" required disabled><option value="">Choose a duration first</option></select></label>
         </div>
+        <div class="booking-estimate" aria-live="polite" aria-busy="true"><span>ESTIMATED COURT TOTAL</span><strong id="booking-estimate"><span class="skeleton-shape skeleton-estimate-value" aria-hidden="true"></span><span class="skeleton-visually-hidden">Loading court rates</span></strong><small id="booking-price-breakdown"></small><small>Estimate only · final price confirmed by our team</small></div>
         <p class="booking-date-availability" id="booking-date-availability" role="status" aria-live="polite"></p>
         <p class="booking-rate-hint">Day rate applies to bookings starting before 5 PM. Night rate applies to bookings starting at or after 5 PM.</p>
         <label>Promo code <span class="optional-label">OPTIONAL</span><input name="promo" id="promo-code" maxlength="40" autocomplete="off" placeholder="Enter a promo code"><span class="promo-feedback" id="promo-feedback" aria-live="polite"></span></label>

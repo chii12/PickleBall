@@ -1,10 +1,11 @@
-document.querySelectorAll(".gallery-open").forEach((button) => {
-  button.addEventListener("click", () => {
-    const image = lightbox.querySelector("img");
-    image.src = button.dataset.gallery;
-    image.alt = button.querySelector("img")?.alt || button.getAttribute("aria-label") || "Pickleball court";
-    lightbox.showModal();
-  });
+document.addEventListener("click", (event) => {
+  const button = event.target.closest(".gallery-open, .court-image-preview");
+  if (!button) return;
+
+  const image = lightbox.querySelector("img");
+  image.src = button.dataset.gallery;
+  image.alt = button.querySelector("img")?.alt || button.getAttribute("aria-label") || "Pickleball court";
+  lightbox.showModal();
 });
 
 lightbox.querySelector(".lightbox-close").addEventListener("click", () => lightbox.close());
