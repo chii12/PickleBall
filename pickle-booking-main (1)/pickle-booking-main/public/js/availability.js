@@ -66,36 +66,30 @@ const renderAvailabilityDetails = (date) => {
     return;
   }
 
-  availabilityDetailSlots.setAttribute("role", "table");
+  availabilityDetailSlots.setAttribute("role", "list");
   availabilityDetailSlots.setAttribute("aria-busy", "false");
   availabilityDetailSlots.style.setProperty("--court-count", String(calendarCourts.length));
   const bookings = calendarBookingsByDate.get(formatDateValue(date)) || [];
-  const header = document.createElement("div");
-  header.className = "availability-hour-row availability-hour-header";
-  header.setAttribute("role", "row");
-  ["TIME", ...calendarCourts].forEach((label) => {
-    const cell = document.createElement("span");
-    cell.className = "availability-hour-cell";
-    cell.setAttribute("role", "columnheader");
-    cell.textContent = label;
-    header.append(cell);
-  });
-  availabilityDetailSlots.append(header);
 
   for (let hour = 0; hour < 24; hour += 1) {
-    const row = document.createElement("div");
-    row.className = "availability-hour-row";
-    row.setAttribute("role", "row");
-    const timeCell = document.createElement("span");
-    timeCell.className = "availability-hour-cell availability-hour-time";
-    timeCell.setAttribute("role", "rowheader");
-    timeCell.textContent = `${formatCalendarHour(hour)} – ${formatCalendarHour(hour + 1)}`;
-    row.append(timeCell);
+    const row = document.createElement("details");
+    row.className = "availability-hour-details";
+    row.setAttribute("role", "listitem");
+    const summary = document.createElement("summary");
+    summary.className = "availability-hour-summary";
+    const timeRange = `${formatCalendarHour(hour)} – ${formatCalendarHour(hour + 1)}`;
+    summary.textContent = timeRange;
+    row.append(summary);
+
+    const courts = document.createElement("div");
+    courts.className = "availability-hour-courts";
+    courts.setAttribute("role", "list");
+    courts.setAttribute("aria-label", "Court status");
 
     calendarCourts.forEach((courtName) => {
-      const cell = document.createElement("span");
-      cell.className = "availability-hour-cell";
-      cell.setAttribute("role", "cell");
+      const cell = document.createElement("div");
+      cell.className = "availability-court-cell";
+      cell.setAttribute("role", "listitem");
       cell.dataset.court = courtName.replace(/\s+—\s+₱[\d,]+\/hour$/, "");
       const status = getCourtHourStatus(date, hour, courtName, bookings);
       const dateBlock = getCourtHourBlock(date, hour, courtName);
@@ -104,11 +98,12 @@ const renderAvailabilityDetails = (date) => {
       badge.textContent = dateBlock
         ? `${status} · ${Array.isArray(dateBlock.courts) ? "This court" : "Whole club"}`
         : status;
-      cell.setAttribute("aria-label", `${courtName.replace(/\s+—\s+₱[\d,]+\/hour$/, "")}, ${timeCell.textContent}: ${status}${dateBlock ? `, ${formatBlockScope(dateBlock)}, ${dateBlock.reason}` : ""}`);
+      cell.setAttribute("aria-label", `${courtName.replace(/\s+—\s+₱[\d,]+\/hour$/, "")}, ${timeRange}: ${status}${dateBlock ? `, ${formatBlockScope(dateBlock)}, ${dateBlock.reason}` : ""}`);
       if (dateBlock) badge.title = `${dateBlock.reason} · ${formatBlockRange(dateBlock)}`;
       cell.append(badge);
-      row.append(cell);
+      courts.append(cell);
     });
+    row.append(courts);
     availabilityDetailSlots.append(row);
   }
 };

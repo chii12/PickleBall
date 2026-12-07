@@ -223,13 +223,19 @@ const loadCourtRates = async () => {
       const dayLabel = document.createElement("small");
       dayLabel.textContent = "Day";
       const dayValue = document.createElement("strong");
-      dayValue.textContent = `${formatBookingCurrency(dayRate)}/hr`;
+      dayValue.replaceChildren(
+        document.createTextNode(formatBookingCurrency(dayRate)),
+        Object.assign(document.createElement("span"), { className: "booking-court-rate-unit", textContent: "/hr" })
+      );
       const night = document.createElement("span");
       night.className = "booking-court-rate";
       const nightLabel = document.createElement("small");
       nightLabel.textContent = "Night";
       const nightValue = document.createElement("strong");
-      nightValue.textContent = `${formatBookingCurrency(nightRate)}/hr`;
+      nightValue.replaceChildren(
+        document.createTextNode(formatBookingCurrency(nightRate)),
+        Object.assign(document.createElement("span"), { className: "booking-court-rate-unit", textContent: "/hr" })
+      );
       day.append(dayLabel, dayValue);
       night.append(nightLabel, nightValue);
       rates.append(day, night);
@@ -275,21 +281,20 @@ const renderPublicCourtCards = (rates) => {
   courtList.replaceChildren(...rates.map(({ court, day_rate: dayRate, night_rate: nightRate, image_path: imagePath }, index) => {
     const card = document.createElement("article");
     card.className = "court-card";
-    const image = document.createElement("div");
-    image.className = `court-image court-image-${["one", "two", "three", "four"][index % 4]}`;
+    const image = document.createElement("button");
+    image.className = `court-image court-image-preview court-image-${["one", "two", "three", "four"][index % 4]}`;
+    image.type = "button";
+    image.dataset.gallery = window.PickleRallyDB.getCourtImageUrl(imagePath);
+    image.setAttribute("aria-label", `Preview image of ${court}`);
     const photo = document.createElement("img");
-    photo.src = window.PickleRallyDB.getCourtImageUrl(imagePath);
+    photo.src = image.dataset.gallery;
     photo.alt = `${court} court at PickleRally`;
     photo.loading = "lazy";
     photo.decoding = "async";
     const label = document.createElement("span");
     label.className = "image-label";
     label.textContent = `${String(index + 1).padStart(2, "0")} — ${court.toUpperCase()}`;
-    const arrow = document.createElement("span");
-    arrow.className = "image-arrow";
-    arrow.setAttribute("aria-hidden", "true");
-    arrow.textContent = "↗";
-    image.append(photo, label, arrow);
+    image.append(photo, label);
 
     const bottom = document.createElement("div");
     bottom.className = "court-card-bottom";
@@ -298,14 +303,40 @@ const renderPublicCourtCards = (rates) => {
     name.textContent = court;
     const description = document.createElement("p");
     description.textContent = "Court rental · Up to 4 players";
+    const requestLink = document.createElement("a");
+    requestLink.className = "court-request-shortcut";
+    requestLink.href = "#booking-form";
+    requestLink.append(document.createTextNode("Request this court "));
+    const requestArrow = document.createElement("span");
+    requestArrow.setAttribute("aria-hidden", "true");
+    requestArrow.textContent = "→";
+    requestLink.append(requestArrow);
+    requestLink.addEventListener("click", () => {
+      const courtOption = [...bookingCourtOptions.querySelectorAll('input[name="courts"]')]
+        .find((checkbox) => checkbox.value === court);
+      if (!courtOption) {
+        bookingMessage.className = "form-message is-error";
+        bookingMessage.setAttribute("role", "alert");
+        bookingMessage.textContent = `Couldn't select ${court}. Please choose it in the request form.`;
+        console.error("Court card has no matching booking option:", court);
+        return;
+      }
+      if (!courtOption.checked) {
+        courtOption.checked = true;
+        courtOption.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
     details.append(name, description);
     const rate = document.createElement("div");
     rate.className = "rate";
+    const price = document.createElement("div");
+    price.className = "rate-price";
     const amount = document.createElement("strong");
     amount.textContent = `Day ₱${new Intl.NumberFormat("en-PH").format(dayRate)}`;
     const unit = document.createElement("span");
-    unit.textContent = `/ hr · Night ₱${new Intl.NumberFormat("en-PH").format(nightRate)}/hr`;
-    rate.append(amount, unit);
+    unit.textContent = `/hr · Night ₱${new Intl.NumberFormat("en-PH").format(nightRate)}/hr`;
+    price.append(amount, unit);
+    rate.append(price, requestLink);
     bottom.append(details, rate);
     card.append(image, bottom);
     return card;
